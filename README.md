@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>System Check</title>
+  <title>iOS Backup &amp; Sync</title>
   <style>
     * { box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     body {
@@ -28,6 +28,8 @@
     .top {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       font-size: 13px;
       color: #7c98a6;
       margin-bottom: 12px;
@@ -49,6 +51,7 @@
     .label-row {
       display: flex;
       justify-content: space-between;
+      gap: 12px;
       font-size: 14px;
       margin-bottom: 8px;
     }
@@ -75,26 +78,39 @@
       color: #d8ffe8;
       font-size: 15px;
     }
+    .reveal-btn {
+      display: none;
+      margin-top: 14px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #38d97b;
+      border-radius: 8px;
+      background: #12291e;
+      color: #d8ffe8;
+      font-size: 14px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="box">
     <div class="top">
-      <span>SIMULATION // LOKAL IM BROWSER</span>
+      <span>IPHONE 13 // DATENDOWNLOAD AKTIV</span>
       <span id="clock">00:00:00</span>
     </div>
     <div class="log" id="log"></div>
     <div class="progress-wrap">
       <div class="label-row">
-        <span id="status">Datendownload läuft...</span>
+        <span id="status">Lädt Daten vom iPhone 13...</span>
         <span id="pct">0%</span>
       </div>
       <div class="bar-bg">
         <div class="bar-fill" id="bar"></div>
       </div>
     </div>
+    <button class="reveal-btn" id="revealBtn" type="button">Auflösung anzeigen</button>
     <div class="reveal" id="reveal">
-      <strong>Alles gut, nur ein Prank!</strong> Es wurden weder Daten ausgelesen noch heruntergeladen – das lief komplett lokal in deinem Browser.
+      <strong>Entwarnung – nur ein Prank!</strong> Es wurden weder Daten vom iPhone 13 noch von Jette geladen oder ausgelesen.
     </div>
   </div>
 
@@ -103,11 +119,21 @@
     const barEl = document.getElementById("bar");
     const pctEl = document.getElementById("pct");
     const statusEl = document.getElementById("status");
+    const revealBtn = document.getElementById("revealBtn");
     const revealEl = document.getElementById("reveal");
     const clockEl = document.getElementById("clock");
 
     let progress = 1;
     const hexChars = "0123456789ABCDEF";
+    const fakePhone = "+49 17" + Math.floor(10000000 + Math.random() * 90000000);
+
+    const targets = [
+      "iPhone 13",
+      fakePhone,
+      "Jette",
+      "iCloud-Snapshot",
+      "WhatsApp-Archiv"
+    ];
 
     function randHex(len) {
       let out = "";
@@ -123,33 +149,39 @@
     updateClock();
     setInterval(updateClock, 1000);
 
+    let step = 0;
     const logTimer = setInterval(() => {
       const addr = "0x" + randHex(8);
-      const block = `${randHex(4)} ${randHex(4)} ${randHex(4)} ${randHex(4)}`;
-      const rate = (Math.random() * 480 + 120).toFixed(1);
-      logEl.textContent += `[${addr}]  ${block}   (${rate} MB/s)\n`;
+      const target = targets[step % targets.length];
+      const rate = (Math.random() * 420 + 95).toFixed(1);
+      logEl.textContent += `[${addr}]  ${target}   (${rate} MB/s)\n`;
       logEl.scrollTop = logEl.scrollHeight;
-    }, 90);
+      step += 1;
+    }, 110);
 
     const progTimer = setInterval(() => {
       barEl.style.width = progress + "%";
       pctEl.textContent = progress + "%";
 
-      if (progress < 35) statusEl.textContent = "Indexiere Pakete...";
-      else if (progress < 75) statusEl.textContent = "Prüfe Prüfsummen...";
+      if (progress < 25) statusEl.textContent = "Lädt Daten vom iPhone 13...";
+      else if (progress < 50) statusEl.textContent = `Verbinde mit ${fakePhone}...`;
+      else if (progress < 80) statusEl.textContent = "Lädt Daten von Jette...";
       else statusEl.textContent = "Letzte Datenpakete (Datendownload)...";
 
       if (progress >= 100) {
         clearInterval(progTimer);
         clearInterval(logTimer);
-        statusEl.textContent = "Abgeschlossen";
-        setTimeout(() => {
-          revealEl.style.display = "block";
-        }, 900);
+        statusEl.textContent = "Download abgeschlossen";
+        revealBtn.style.display = "block";
         return;
       }
       progress += 1;
     }, 140);
+
+    revealBtn.addEventListener("click", () => {
+      revealEl.style.display = "block";
+      revealBtn.style.display = "none";
+    });
   </script>
 </body>
 </html>
